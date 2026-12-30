@@ -2,15 +2,20 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
-import { duas, memorial } from "@/config/memorial";
+import { memorial, type Dua as DuaText } from "@/config/memorial";
+import { arabicNumber } from "@/lib/quran";
 import { Icon } from "../ui/Icon";
 
-export function Dua() {
+export function Dua({ items }: { items: (DuaText & { quran?: boolean })[] }) {
   const [i, setI] = useState(0);
   const [amen, setAmen] = useState(0);
   const [copied, setCopied] = useState(false);
-  const dua = duas[i];
-  const done = amen >= duas.length;
+  const dua = items[i];
+  const done = amen >= 3;
+  const go = (step: number) => {
+    setI((i + step + items.length) % items.length);
+    setCopied(false);
+  };
 
   const share = () => {
     const text = `${dua.text}\n\nادعُ لـ${memorial.name}: ${location.origin}`;
@@ -37,7 +42,7 @@ export function Dua() {
               exit={{ opacity: 0, filter: "blur(6px)" }}
               transition={{ duration: 0.45 }}
             >
-              <blockquote className="font-amiri text-[clamp(1.5rem,3.1vw,2.5rem)] leading-[2.1] text-balance text-gold-light">
+              <blockquote className={`${dua.quran ? "font-quran" : "font-amiri"} text-[clamp(1.5rem,3.1vw,2.5rem)] leading-[2.1] text-balance text-gold-light`}>
                 {dua.text}
               </blockquote>
               <figcaption className="mt-5 text-ivory/75">{dua.source}</figcaption>
@@ -51,11 +56,14 @@ export function Dua() {
             className="btn btn-gold min-w-44 text-xl"
             onClick={() => {
               setAmen(amen + 1);
-              setI((i + 1) % duas.length);
-              setCopied(false);
+              go(1);
             }}
           >
             آمين
+          </button>
+          <button type="button" className="btn btn-line" onClick={() => go(-1)}>
+            <Icon name="right" />
+            الدعاء السابق
           </button>
           <button type="button" className="btn btn-line" onClick={share}>
             <Icon name="share" />
@@ -67,7 +75,7 @@ export function Dua() {
           </button>
         </div>
         <p className="mt-6 min-h-8 text-ivory/80" aria-live="polite">
-          {done ? "تقبّل الله دعاءك، ولك بمثله." : "اضغط «آمين» لينتقل إلى الدعاء التالي."}
+          {done ? "تقبّل الله دعاءك، ولك بمثله." : `اضغط «آمين» لينتقل إلى الدعاء التالي. هنا ${arabicNumber(items.length)} دعاءً.`}
         </p>
       </div>
     </section>
