@@ -1,0 +1,75 @@
+"use client";
+
+import { AnimatePresence, motion } from "framer-motion";
+import { useState } from "react";
+import { duas, memorial } from "@/config/memorial";
+import { Icon } from "../ui/Icon";
+
+export function Dua() {
+  const [i, setI] = useState(0);
+  const [amen, setAmen] = useState(0);
+  const [copied, setCopied] = useState(false);
+  const dua = duas[i];
+  const done = amen >= duas.length;
+
+  const share = () => {
+    const text = `${dua.text}\n\nادعُ لـ${memorial.name}: ${location.origin}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+  };
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(dua.text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {}
+  };
+
+  return (
+    <section id="dua" className="bg-obsidian py-24 lg:py-36">
+      <div className="wrap max-w-[62rem] text-center">
+        <h2 className="text-[clamp(2.4rem,5vw,4rem)]">ادعُ لبلال</h2>
+        <div className="mt-8 grid min-h-[26rem] place-items-center sm:min-h-[24rem]">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.figure
+              key={i}
+              initial={{ opacity: 0, filter: "blur(6px)" }}
+              animate={{ opacity: 1, filter: "blur(0px)" }}
+              exit={{ opacity: 0, filter: "blur(6px)" }}
+              transition={{ duration: 0.45 }}
+            >
+              <blockquote className="font-amiri text-[clamp(1.5rem,3.1vw,2.5rem)] leading-[2.1] text-balance text-gold-light">
+                {dua.text}
+              </blockquote>
+              <figcaption className="mt-5 text-ivory/75">{dua.source}</figcaption>
+            </motion.figure>
+          </AnimatePresence>
+        </div>
+
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            className="btn btn-gold min-w-44 text-xl"
+            onClick={() => {
+              setAmen(amen + 1);
+              setI((i + 1) % duas.length);
+              setCopied(false);
+            }}
+          >
+            آمين
+          </button>
+          <button type="button" className="btn btn-line" onClick={share}>
+            <Icon name="share" />
+            أرسله على واتساب
+          </button>
+          <button type="button" className="btn btn-line" onClick={copy}>
+            <Icon name="copy" />
+            {copied ? "نُسخ الدعاء" : "انسخ الدعاء"}
+          </button>
+        </div>
+        <p className="mt-6 min-h-8 text-ivory/80" aria-live="polite">
+          {done ? "تقبّل الله دعاءك، ولك بمثله." : "اضغط «آمين» لينتقل إلى الدعاء التالي."}
+        </p>
+      </div>
+    </section>
+  );
+}

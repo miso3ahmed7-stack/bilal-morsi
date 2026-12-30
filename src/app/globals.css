@@ -1,0 +1,207 @@
+@import "tailwindcss";
+
+/* Side-by-side scenes need width and a landscape shape. */
+@custom-variant wide (@media (min-width: 1024px) and (min-aspect-ratio: 1/1));
+
+@theme inline {
+  --color-obsidian: #030504;
+  --color-emerald-deep: #04211a;
+  --color-emerald: #0a3a2c;
+  --color-gold: #c79a4e;
+  --color-gold-light: #ecd3a0;
+  --color-gold-ink: #7d5a1e;
+  --color-ivory: #f4ebd7;
+  --color-ink: #1d150a;
+  --font-display: var(--font-display);
+  --font-amiri: var(--font-amiri);
+  --font-quran: var(--font-quran);
+  --font-naskh: var(--font-naskh);
+}
+
+html {
+  background: #030504;
+  color-scheme: dark;
+  scroll-padding-top: 4rem;
+}
+
+body {
+  background: #030504;
+  color: var(--color-ivory);
+  font-family: var(--font-naskh), serif;
+  font-size: 1.0625rem;
+  line-height: 1.9;
+  overflow-x: clip;
+}
+
+:where(h1, h2) {
+  font-family: var(--font-display), serif;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+:where(a, button, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: var(--color-gold);
+  color: var(--color-ink);
+}
+
+@utility wrap {
+  width: min(100% - 2.5rem, 76rem);
+  margin-inline: auto;
+}
+
+/* Buttons: one solid, one quiet. */
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0.35rem 1.6rem 0.5rem;
+  border-radius: 999px;
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition:
+    background-color 0.25s,
+    color 0.25s,
+    border-color 0.25s,
+    transform 0.15s;
+  &:active {
+    transform: scale(0.97);
+  }
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+}
+@utility btn-gold {
+  background: var(--color-gold);
+  color: var(--color-ink);
+  &:hover:not(:disabled) {
+    background: var(--color-gold-light);
+  }
+}
+@utility btn-line {
+  border: 1px solid color-mix(in srgb, currentColor 38%, transparent);
+  &:hover:not(:disabled) {
+    border-color: currentColor;
+  }
+}
+
+/* Colour grading only: no reshaping, no retouching of the photograph. */
+.graded {
+  filter: saturate(0.82) contrast(1.05) brightness(0.93) sepia(0.07);
+}
+
+/* ---- hero photograph ---- */
+.hero-photo {
+  inset-block: 0;
+  right: 0;
+  width: 50vw;
+  -webkit-mask-image:
+    linear-gradient(to left, #000 42%, transparent 97%), linear-gradient(to bottom, #000 52%, transparent 96%);
+  mask-image: linear-gradient(to left, #000 42%, transparent 97%), linear-gradient(to bottom, #000 52%, transparent 96%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+.hero-photo img {
+  transform: scale(1.55);
+}
+@media (max-width: 1023px), (max-aspect-ratio: 1/1) {
+  .hero-photo {
+    inset: 0 0 auto 0;
+    width: 100%;
+    height: 56svh;
+    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 99%);
+    mask-image: linear-gradient(to bottom, #000 55%, transparent 99%);
+  }
+  .hero-photo img {
+    transform: scale(1.5) translateY(4%);
+  }
+}
+
+/* ---- opening ---- */
+.intro {
+  display: none;
+}
+html[data-motion="full"] .intro {
+  display: grid;
+  animation: intro-out 0.9s 2.7s ease-in-out forwards;
+}
+.intro p {
+  -webkit-mask-image: linear-gradient(to left, #000 45%, transparent 55%);
+  mask-image: linear-gradient(to left, #000 45%, transparent 55%);
+  -webkit-mask-size: 250% 100%;
+  mask-size: 250% 100%;
+  animation: write 2.1s 0.25s cubic-bezier(0.45, 0, 0.3, 1) both;
+}
+@keyframes write {
+  from {
+    -webkit-mask-position: 0% 0;
+    mask-position: 0% 0;
+  }
+  to {
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+  }
+}
+@keyframes intro-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* ---- Mushaf page ---- */
+.mushaf {
+  background: #fbf4e2;
+  border: 10px solid var(--color-emerald);
+  outline: 2px solid var(--color-gold);
+  outline-offset: -7px;
+  box-shadow: 0 30px 60px -30px rgb(60 40 10 / 0.5);
+}
+.ayah {
+  cursor: pointer;
+  border-radius: 0.3em;
+  transition: background-color 0.3s;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.ayah:hover {
+  background: rgb(199 154 78 / 0.16);
+}
+.ayah[data-now="true"] {
+  background: rgb(199 154 78 / 0.36);
+}
+
+/* ---- tasbeeh ---- */
+.bead {
+  transition: transform 0.55s cubic-bezier(0.3, 1.25, 0.5, 1);
+}
+
+html[data-motion="calm"] *,
+html[data-motion="calm"] *::before,
+html[data-motion="calm"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  transition-duration: 0.01ms !important;
+}
+
+select {
+  appearance: none;
+  background: transparent
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%237d5a1e' stroke-width='2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E")
+    no-repeat left 1rem center;
+  padding-left: 2.4rem !important;
+}
+select option {
+  background: var(--color-ivory);
+  color: var(--color-ink);
+}
