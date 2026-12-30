@@ -1,10 +1,9 @@
 "use client";
 
 import { MotionConfig } from "framer-motion";
-import Lenis from "lenis";
 import { useEffect, useLayoutEffect, type ReactNode } from "react";
 import { memorial } from "@/config/memorial";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { ScrollTrigger } from "@/lib/gsap";
 import { useStage, type Motion } from "@/store/stage";
 import { Header } from "./ui/Header";
 import { Stage } from "./three/Stage";
@@ -18,20 +17,21 @@ export function Experience({ children }: { children: ReactNode }) {
   }, [setMotion]);
 
   useEffect(() => {
-    if (motion !== "full") return;
-    const lenis = new Lenis({ anchors: true, lerp: 0.11 });
-    const tick = (t: number) => lenis.raf(t * 1000);
-    lenis.on("scroll", ScrollTrigger.update);
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
+    // Turning pages in the reader changes the height of everything below it.
+    const main = document.querySelector("main")!;
+    let height = main.offsetHeight;
+    let t = 0;
+    const seen = new ResizeObserver(() => {
+      if (main.offsetHeight === height) return;
+      height = main.offsetHeight;
+      clearTimeout(t);
+      t = window.setTimeout(() => ScrollTrigger.refresh(), 250);
+    });
+    seen.observe(main);
     return () => {
-      gsap.ticker.remove(tick);
-      lenis.destroy();
+      seen.disconnect();
+      clearTimeout(t);
     };
-  }, [motion]);
-
-  useEffect(() => {
-    document.fonts.ready.then(() => ScrollTrigger.refresh());
   }, []);
 
   return (

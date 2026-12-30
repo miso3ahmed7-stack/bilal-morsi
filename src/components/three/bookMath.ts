@@ -3,7 +3,7 @@
  * Everything is 2D (x, y) around the hinge; the book extends along z.
  * The left half never moves. Being an Arabic book, its front cover opens to the right.
  */
-export const THETA = (34 * Math.PI) / 180; // slope of the rehal arms
+export const THETA = (25 * Math.PI) / 180; // slope of the rehal arms
 export const W = 1.5;
 export const H = 2.1;
 export const T = 0.3; // all the leaves together
@@ -17,7 +17,8 @@ const add = (a: V2, b: V2, k = 1): V2 => [a[0] + b[0] * k, a[1] + b[1] * k];
 const mix = (a: V2, b: V2, k: number): V2 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
 
 export function pose(open: number, readFraction: number): Pose {
-  const tR = T * Math.min(0.97, Math.max(0.03, readFraction));
+  // Never fully one-sided: both pages must stay easy to read, even at the very first one.
+  const tR = T * (0.3 + 0.4 * readFraction);
   const tL = T - tR;
   const uL: V2 = [-Math.cos(THETA), Math.sin(THETA)];
   const nL: V2 = [Math.sin(THETA), Math.cos(THETA)];
@@ -40,11 +41,11 @@ export const SEG = 30;
 export function surface(p: Pose, side: Side): V2[] {
   const { u, n, base, t } = side;
   const o = p.open;
-  const reach = 0.42 * W;
+  const reach = 0.32 * W;
   const g = p.gutter;
   const flat = (s: number) => add(add(base, u, s), n, t);
   const a = flat(reach);
-  const c1 = add(add(g, u, 0.1), [0, 1], 0.1 * o);
+  const c1 = add(add(g, u, 0.07), [0, 1], 0.07 * o);
   const c2 = add(add(a, u, -0.3), n, 0.035 * o);
   const pts: V2[] = [];
   const bend = Math.round(SEG * 0.55);
@@ -57,7 +58,18 @@ export function surface(p: Pose, side: Side): V2[] {
     ]);
   }
   for (let i = 1; i <= SEG - bend; i++) pts.push(flat(reach + ((W - reach) * i) / (SEG - bend)));
-  return pts;
+  return even(pts);
+}
+
+/** Equal steps along the curve, so the letters keep their true width where the page bends. */
+function even(pts: V2[]): V2[] {
+  const at = arc(pts);
+  let j = 1;
+  return pts.map((_, i) => {
+    const s = i / (pts.length - 1);
+    while (j < pts.length - 1 && at[j] < s) j++;
+    return mix(pts[j - 1], pts[j], (s - at[j - 1]) / (at[j] - at[j - 1]));
+  });
 }
 
 /** Bends one leaf between its two resting shapes, the free edge trailing behind the gutter. */

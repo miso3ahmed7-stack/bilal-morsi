@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import { use, useEffect, useMemo, useRef } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { spreads } from "@/config/memorial";
 import { stage, useStage } from "@/store/stage";
 import { COVER, H, SEG, W, arc, leafCurve, pose, surface, type Side, type V2 } from "./bookMath";
-import { makeCover, makeEdges, pageTexture } from "./textures";
+import { coreTextures, pageTexture } from "./textures";
 
 const LEAVES = 4;
 const TURN = 1.7; // seconds for one leaf
@@ -69,8 +69,9 @@ const smooth = (x: number) => x * x * (3 - 2 * x);
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 
 export function Quran() {
-  const cover = useMemo(makeCover, []);
-  const edges = useMemo(makeEdges, []);
+  const { cover, edges, right: firstRight, left: firstLeft } = use(coreTextures());
+  const gl = useThree((s) => s.gl);
+  const drawn = useRef("");
 
   const mats = useMemo(() => {
     const leather = new THREE.MeshStandardMaterial({
@@ -82,25 +83,36 @@ export function Quran() {
       bumpMap: cover.bump,
       bumpScale: 1.6,
     });
-    const plain = new THREE.MeshStandardMaterial({ color: "#0a3a2b", roughness: 0.6, side: THREE.DoubleSide });
-    const edge = new THREE.MeshStandardMaterial({ map: edges, roughness: 0.5, metalness: 0.35, side: THREE.DoubleSide });
-    const page = () => new THREE.MeshStandardMaterial({ color: "#fff", roughness: 0.88, side: THREE.DoubleSide });
+    const plain = new THREE.MeshStandardMaterial({ color: "#05241a", roughness: 0.6, side: THREE.DoubleSide });
+    const edge = new THREE.MeshStandardMaterial({ map: edges, color: "#a98d68", roughness: 0.6, metalness: 0.25, side: THREE.DoubleSide });
+    // Half of a page is lit by the scene and half shines by itself, so no light can wash out the text.
+    const page = (map: THREE.Texture) =>
+      new THREE.MeshStandardMaterial({
+        map,
+        color: "#8d8d8d",
+        emissive: "#ffffff",
+        emissiveMap: map,
+        emissiveIntensity: 0.42,
+        roughness: 1,
+        envMapIntensity: 0.4,
+        side: THREE.DoubleSide,
+      });
     return {
       cover: [plain, plain, leather, plain, plain, plain],
       plain,
       edge,
-      left: page(),
-      right: page(),
+      left: page(firstLeft),
+      right: page(firstRight),
       leaves: Array.from({ length: LEAVES }, () => {
-        const front = page();
-        const back = page();
+        const front = page(firstLeft);
+        const back = page(firstRight);
         // A leaf lying on the left shows the underside of its winding.
         front.side = THREE.BackSide;
         back.side = THREE.FrontSide;
         return { front, back };
       }),
     };
-  }, [cover, edges]);
+  }, [cover, edges, firstLeft, firstRight]);
 
   const geo = useMemo(() => {
     const leaf = Array.from({ length: LEAVES }, () => {
@@ -125,26 +137,20 @@ export function Quran() {
 
   const state = useRef({ open: 0, shown: 0, read: spreads[0].right / 604, turn: null as null | { to: number; dir: 1 | -1; time: number }, busy: false });
 
-  // First spread, then warm the others while the visitor reads.
+  // Fetch the other places in the Mushaf quietly, and hand each to the graphics card on its own.
   useEffect(() => {
     let gone = false;
     (async () => {
-      const r = spreads[0].right;
-      const [a, b] = await Promise.all([pageTexture(r), pageTexture(r + 1)]);
-      if (gone) return;
-      mats.right.map = a;
-      mats.left.map = b;
-      mats.right.needsUpdate = mats.left.needsUpdate = true;
-      for (const s of spreads.slice(1)) {
-        await new Promise((ok) => setTimeout(ok, 700));
+      for (const n of spreads.slice(1).flatMap((s) => [s.right, s.right + 1])) {
+        await new Promise((ok) => setTimeout(ok, 1200));
         if (gone) return;
-        await Promise.all([pageTexture(s.right), pageTexture(s.right + 1)]);
+        gl.initTexture(await pageTexture(n));
       }
     })().catch(() => {});
     return () => {
       gone = true;
     };
-  }, [mats]);
+  }, [gl]);
 
   useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 0.05);
@@ -157,7 +163,7 @@ export function Quran() {
       ? 1 - smooth(clamp((stage.finale - 0.15) / 0.5))
       : smooth(clamp((stage.hero - 0.26) / 0.34));
     if (bookOpen !== null) target = bookOpen ? 1 : 0;
-    s.open = calm ? target : THREE.MathUtils.damp(s.open, target, 3.2, dt);
+    s.open = calm ? target : THREE.MathUtils.damp(s.open, target, 7, dt);
     if (Math.abs(s.open - target) < 0.0004) s.open = target;
 
     // Begin a page turn when another place in the Mushaf was asked for.
@@ -177,16 +183,15 @@ export function Quran() {
             const first = i === 0;
             const last = i === LEAVES - 1;
             if (dir === 1) {
-              m.front.map = first ? oldL : newL;
-              m.back.map = last ? newR : oldR;
+              m.front.map = m.front.emissiveMap = first ? oldL : newL;
+              m.back.map = m.back.emissiveMap = last ? newR : oldR;
             } else {
-              m.front.map = last ? newL : oldL;
-              m.back.map = first ? oldR : newR;
+              m.front.map = m.front.emissiveMap = last ? newL : oldL;
+              m.back.map = m.back.emissiveMap = first ? oldR : newR;
             }
-            m.front.needsUpdate = m.back.needsUpdate = true;
           });
-          if (dir === 1) mats.left.map = newL;
-          else mats.right.map = newR;
+          if (dir === 1) mats.left.map = mats.left.emissiveMap = newL;
+          else mats.right.map = mats.right.emissiveMap = newR;
           s.turn = { to, dir, time: calm || s.open < 0.5 ? 99 : 0 };
           s.busy = false;
         })
@@ -207,8 +212,8 @@ export function Quran() {
         s.shown = to;
         s.busy = true;
         Promise.all([pageTexture(spreads[to].right), pageTexture(spreads[to].right + 1)]).then(([r, l]) => {
-          mats.right.map = r;
-          mats.left.map = l;
+          mats.right.map = mats.right.emissiveMap = r;
+          mats.left.map = mats.left.emissiveMap = l;
           s.busy = false;
         });
       }
@@ -216,6 +221,12 @@ export function Quran() {
       const goal = spreads[s.shown].right / 604;
       s.read = calm ? goal : THREE.MathUtils.damp(s.read, goal, 4, dt);
     }
+
+    // A book at rest costs nothing: no new geometry and no new shadow.
+    const now = `${s.open.toFixed(5)} ${s.read.toFixed(5)} ${s.turn?.time ?? ""}`;
+    if (now === drawn.current) return;
+    drawn.current = now;
+    gl.shadowMap.needsUpdate = true;
 
     /* ---- write the geometry ---- */
     const p = pose(s.open, s.read);

@@ -3,7 +3,7 @@ import { Icon } from "../ui/Icon";
 
 export function Sadaqah() {
   return (
-    <section id="sadaqah" className="bg-ivory py-24 text-ink lg:py-32">
+    <section id="sadaqah" className="band bg-ivory py-28 text-ink lg:py-36">
       <div className="wrap grid gap-14 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
         <div>
           <h2 className="text-[clamp(2.4rem,5vw,4rem)] text-emerald">صدقة جارية عن بلال</h2>

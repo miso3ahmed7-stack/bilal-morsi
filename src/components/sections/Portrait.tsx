@@ -22,13 +22,13 @@ export function Portrait({ photo, verses }: { photo: Photo | null; verses: Ayah[
         {
           clipPath: "inset(0% 0% 0% 0%)",
           ease: "none",
-          scrollTrigger: { trigger: ".mat", start: "top 85%", end: "top 15%", scrub: 0.6 },
+          scrollTrigger: { trigger: ".mat", start: "top 85%", end: "top 15%", scrub: 0.25 },
         },
       );
       gsap.fromTo(
         ".print img",
         { scale: 1.18 },
-        { scale: 1, ease: "none", scrollTrigger: { trigger: ".mat", start: "top 85%", end: "bottom 60%", scrub: 0.6 } },
+        { scale: 1, ease: "none", scrollTrigger: { trigger: ".mat", start: "top 85%", end: "bottom 60%", scrub: 0.25 } },
       );
     },
     { scope: root, dependencies: [motion], revertOnUpdate: true },

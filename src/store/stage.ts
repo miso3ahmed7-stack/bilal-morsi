@@ -26,6 +26,9 @@ type StageState = {
   setBookOpen: (v: boolean | null) => void;
   spread: number;
   setSpread: (n: number) => void;
+  /** Which page a phone is looking at: 0 the right one, 1 the left one. */
+  side: 0 | 1;
+  setSide: (s: 0 | 1) => void;
 };
 
 export const useStage = create<StageState>((set) => ({
@@ -42,4 +45,6 @@ export const useStage = create<StageState>((set) => ({
   setBookOpen: (bookOpen) => set({ bookOpen }),
   spread: 0,
   setSpread: (spread) => set({ spread }),
+  side: 0,
+  setSide: (side) => set({ side }),
 }));

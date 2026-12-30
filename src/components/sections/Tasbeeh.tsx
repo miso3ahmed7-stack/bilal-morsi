@@ -46,7 +46,7 @@ export function Tasbeeh() {
   return (
     <section
       id="tasbeeh"
-      className="overflow-hidden bg-[radial-gradient(60rem_44rem_at_30%_50%,#0a3a2c,#030504_78%)] py-24 lg:py-32"
+      className="overflow-hidden bg-[radial-gradient(60rem_44rem_at_30%_50%,#0c4433,var(--color-emerald-deep)_75%)] py-24 lg:py-32"
     >
       <div className="wrap grid items-center gap-12 lg:grid-cols-2">
         <div className="text-center lg:text-right">

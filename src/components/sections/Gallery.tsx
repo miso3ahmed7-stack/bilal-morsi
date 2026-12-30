@@ -5,9 +5,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { memorial } from "@/config/memorial";
-import { gsap, useGSAP } from "@/lib/gsap";
 import type { Photo } from "@/lib/photos";
-import { useStage } from "@/store/stage";
 import { Icon } from "../ui/Icon";
 
 type Area = Photo["details"][number]["area"];
@@ -60,7 +58,6 @@ function Lightbox({ photos, at, close, go }: { photos: Photo[]; at: number; clos
       aria-modal
       aria-label="عارض الصور"
       tabIndex={-1}
-      data-lenis-prevent
       className="fixed inset-0 z-50 flex flex-col bg-obsidian/97 outline-none"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -121,41 +118,32 @@ function Lightbox({ photos, at, close, go }: { photos: Photo[]; at: number; clos
 }
 
 export function Gallery({ photos, showPlaceholders }: { photos: Photo[]; showPlaceholders: boolean }) {
-  const root = useRef<HTMLElement>(null);
-  const mode = useStage((s) => s.motion);
   const [open, setOpen] = useState<number | null>(null);
   const go = (n: number) => setOpen((n + photos.length) % photos.length);
 
-  const tiles: Tile[] = photos.map((photo, index) => ({ photo, index, alt: photo.alt }));
+  // A single photograph is already shown whole above, so only its details appear here.
+  const tiles: Tile[] = photos.length > 1 ? photos.map((photo, index) => ({ photo, index, alt: photo.alt })) : [];
   // With only a few photographs, closer looks at them fill the wall. They step aside as more arrive.
   if (photos.length < 4)
     photos.forEach((photo, index) => photo.details.forEach((d) => tiles.push({ photo, index, alt: d.alt, area: d.area })));
+  if (!tiles.length) photos.forEach((photo, index) => tiles.push({ photo, index, alt: photo.alt }));
   const blanks = showPlaceholders ? Math.max(0, 5 - tiles.length) : 0;
-  const cols = tiles.length + blanks >= 5 ? "lg:columns-3" : "";
 
-  useGSAP(
-    () => {
-      if (mode === "calm" || !matchMedia("(min-width: 640px)").matches) return;
-      gsap.utils.toArray<HTMLElement>(".tile").forEach((el, i) => {
-        gsap.fromTo(
-          el,
-          { y: 50 + (i % 3) * 40 },
-          { y: 0, ease: "none", scrollTrigger: { trigger: root.current, start: "top 80%", end: "top -10%", scrub: 0.8 } },
-        );
-      });
-    },
-    { scope: root, dependencies: [mode, tiles.length], revertOnUpdate: true },
-  );
+  // Every row is one height: each picture takes width in proportion to its own shape, uncropped.
+  const ratio = ({ photo, area }: Tile) => (photo.width * (area?.[2] ?? 1)) / (photo.height * (area?.[3] ?? 1));
+  const per = tiles.length === 4 ? 2 : 3;
+  const rows = Array.from({ length: Math.ceil(tiles.length / per) }, (_, i) => tiles.slice(i * per, i * per + per));
 
   if (!tiles.length && !blanks) return null;
 
   return (
-    <section ref={root} id="memories" className="bg-obsidian py-24 lg:py-36">
+    <section id="memories" className="bg-obsidian py-24 lg:py-36">
       <div className="wrap">
         <h2 className="mb-12 text-[clamp(2.4rem,5vw,4rem)]">صور بلال</h2>
-        <div className={`gap-6 sm:columns-2 ${cols}`}>
-          {tiles.map((t) => (
-            <figure key={t.photo.src + t.alt} className="tile mb-6 break-inside-avoid">
+        {rows.map((row, n) => (
+          <div key={n} className={`mb-4 flex flex-col gap-4 sm:flex-row ${row.length === 1 ? "max-w-[34rem]" : row.length === 2 ? "max-w-[58rem]" : ""}`}>
+          {row.map((t) => (
+            <figure key={t.photo.src + t.alt} style={{ flex: `${ratio(t)} 1 0%` }}>
               <button
                 type="button"
                 className="group block w-full cursor-zoom-in overflow-hidden"
@@ -169,10 +157,13 @@ export function Gallery({ photos, showPlaceholders }: { photos: Photo[]; showPla
               {!t.area && t.photo.caption && <figcaption className="mt-2 text-ivory/85">{t.photo.caption}</figcaption>}
             </figure>
           ))}
+          </div>
+        ))}
+        <div className="grid gap-4 sm:grid-cols-3">
           {Array.from({ length: blanks }, (_, i) => (
             <div
               key={i}
-              className="tile mb-6 grid aspect-[4/3] break-inside-avoid place-items-center border border-dashed border-gold/50 p-6 text-center text-ivory/80"
+              className="grid aspect-[4/3] place-items-center border border-dashed border-gold/50 p-6 text-center text-ivory/80"
             >
               <span className="grid justify-items-center gap-2">
                 <Icon name="image" size={32} />

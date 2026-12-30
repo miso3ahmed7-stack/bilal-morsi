@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = { themeColor: "#030504" };
+export const viewport: Viewport = { themeColor: "#04100d" };
 
 // Runs before first paint, so the page never starts moving for someone who asked it not to.
 const motionScript = `try{var m=localStorage.getItem("motion")}catch(e){}

@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo } from "react";
+import { use, useMemo } from "react";
 import * as THREE from "three";
 import { THETA } from "./bookMath";
-import { makeWood } from "./textures";
+import { coreTextures } from "./textures";
 
 const UP = 1.28; // arm above the hinge
 const DOWN = 1.5; // leg below it
@@ -51,7 +51,7 @@ function boardShape() {
 }
 
 export function Rehal() {
-  const wood = useMemo(makeWood, []);
+  const { wood } = use(coreTextures());
   const { right, left } = useMemo(() => {
     const make = (above: boolean) => {
       const g = new THREE.ExtrudeGeometry(boardShape(), {
@@ -74,10 +74,11 @@ export function Rehal() {
     () =>
       new THREE.MeshPhysicalMaterial({
         map: wood.map,
+        color: "#b8a698",
         bumpMap: wood.bump,
         bumpScale: 1.2,
-        roughness: 0.46,
-        clearcoat: 0.35,
+        roughness: 0.62,
+        clearcoat: 0.12,
         clearcoatRoughness: 0.4,
       }),
     [wood],

@@ -1,13 +1,20 @@
 "use client";
 
 import Image from "next/image";
-import { useRef } from "react";
+import { useRef, useSyncExternalStore } from "react";
 import { memorial, spreads } from "@/config/memorial";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import type { Photo } from "@/lib/photos";
 import { stage, useStage } from "@/store/stage";
 import { Icon } from "../ui/Icon";
 import { useDragToTurn } from "../three/useDragToTurn";
+
+const PHONE = "(max-aspect-ratio: 1/1)";
+const watchPhone = (cb: () => void) => {
+  const m = matchMedia(PHONE);
+  m.addEventListener("change", cb);
+  return () => m.removeEventListener("change", cb);
+};
 
 export function Hero({ photo }: { photo: Photo | null }) {
   const root = useRef<HTMLElement>(null);
@@ -17,7 +24,19 @@ export function Hero({ photo }: { photo: Photo | null }) {
   const setBookOpen = useStage((s) => s.setBookOpen);
   const spread = useStage((s) => s.spread);
   const setSpread = useStage((s) => s.setSpread);
+  const side = useStage((s) => s.side);
+  const setSide = useStage((s) => s.setSide);
   const drag = useDragToTurn();
+
+  // A phone reads page by page; a wide screen turns both pages at once.
+  const phone = useSyncExternalStore(watchPhone, () => matchMedia(PHONE).matches, () => false);
+  const place = phone ? spread * 2 + side : spread;
+  const places = phone ? spreads.length * 2 : spreads.length;
+  const go = (n: number) => {
+    stage.drag = 0;
+    setSpread(phone ? Math.floor(n / 2) : n);
+    setSide(phone && n % 2 ? 1 : 0);
+  };
 
   useGSAP(
     () => {
@@ -34,7 +53,11 @@ export function Hero({ photo }: { photo: Photo | null }) {
 
       const apply = (p: number) => {
         // Without motion the scene has two still states instead of a journey between them.
-        const v = calm ? (p < 0.4 ? 0 : 1) : p;
+        // The change between them is a fade that follows the scroll, so scrolling always answers.
+        const v = calm ? (p < 0.45 ? 0 : 1) : p;
+        const fade = calm ? Math.min(1, Math.abs(p - 0.45) / 0.3) : 1;
+        document.querySelector<HTMLElement>(".stage")!.style.opacity = String(fade);
+        poster.style.opacity = String(fade);
         stage.hero = v;
         tl.progress(v);
         poster.inert = v > 0.2;
@@ -59,6 +82,7 @@ export function Hero({ photo }: { photo: Photo | null }) {
         onToggle: (s) => {
           if (s.isActive) stage.inFinale = false;
           useStage.getState().setVisible(s.isActive);
+          if (!s.isActive) document.querySelector<HTMLElement>(".stage")!.style.opacity = "1";
         },
       });
     },
@@ -68,7 +92,7 @@ export function Hero({ photo }: { photo: Photo | null }) {
   const open = bookOpen ?? true;
 
   return (
-    <section ref={root} id="top" className={`relative ${still ? "h-svh" : motion === "calm" ? "h-[220svh]" : "h-[380svh]"}`}>
+    <section ref={root} id="top" className={`relative ${still ? "h-svh" : motion === "calm" ? "h-[190svh]" : "h-[270svh]"}`}>
       <div className="sticky top-0 h-svh touch-pan-y overflow-hidden" {...drag}>
         <div className="poster pointer-events-none absolute inset-0">
           {photo && (
@@ -109,31 +133,31 @@ export function Hero({ photo }: { photo: Photo | null }) {
           </div>
         </div>
 
-        <div hidden={still} className="book-ui invisible absolute inset-x-0 bottom-0 bg-linear-to-t from-obsidian via-obsidian/85 to-transparent pt-16 pb-6 wide:pb-9">
-          <div className="wrap flex flex-col items-center gap-4">
+        <div hidden={still} className="book-ui invisible absolute inset-x-0 bottom-0 bg-linear-to-t from-obsidian via-obsidian/85 to-transparent pt-14 pb-5 wide:pb-5">
+          <div className="wrap flex flex-col items-center gap-3 wide:flex-row wide:justify-between">
             <p className="font-amiri text-2xl text-gold-light" aria-live="polite">
               {spreads[spread].title}
             </p>
-            <div className="flex flex-wrap items-center justify-center gap-3">
+            <div className="flex items-center justify-center gap-2 max-sm:[&_.btn]:px-4 sm:gap-3">
               <button
                 type="button"
                 className="btn btn-line"
-                disabled={spread === 0 || !open}
-                onClick={() => setSpread(spread - 1)}
+                disabled={place === 0 || !open}
+                onClick={() => go(place - 1)}
               >
                 <Icon name="right" />
-                الموضع السابق
+                السابق
               </button>
-              <button type="button" className="btn btn-gold order-last sm:order-none" onClick={() => setBookOpen(!open)}>
+              <button type="button" className="btn btn-gold" onClick={() => setBookOpen(!open)}>
                 {open ? "أغلق المصحف" : "افتح المصحف"}
               </button>
               <button
                 type="button"
                 className="btn btn-line"
-                disabled={spread === spreads.length - 1 || !open}
-                onClick={() => setSpread(spread + 1)}
+                disabled={place === places - 1 || !open}
+                onClick={() => go(place + 1)}
               >
-                الموضع التالي
+                التالي
                 <Icon name="left" />
               </button>
             </div>

@@ -62,7 +62,7 @@ export function Reader() {
   const surahHere = data?.parts.find((p) => p.surah.n === picked)?.surah.n ?? data?.parts[0]?.surah.n ?? 1;
 
   return (
-    <section id="quran" className="bg-ivory py-24 text-ink lg:py-32">
+    <section id="quran" className="band bg-ivory py-28 text-ink lg:py-36">
       <div className="wrap">
         <h2 className="text-center text-[clamp(2.4rem,5vw,4rem)] text-emerald">اقرأ القرآن</h2>
         <p className="mx-auto mt-2 max-w-[46ch] text-center text-lg text-ink/80">

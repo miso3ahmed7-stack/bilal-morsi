@@ -48,7 +48,7 @@ export function Header() {
   const toggle = usePlayer((s) => s.toggle);
 
   useEffect(() => {
-    const on = () => setSolid(window.scrollY > window.innerHeight * 2.2);
+    const on = () => setSolid(window.scrollY > window.innerHeight * 1.6);
     on();
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);

@@ -4,7 +4,7 @@
 @custom-variant wide (@media (min-width: 1024px) and (min-aspect-ratio: 1/1));
 
 @theme inline {
-  --color-obsidian: #030504;
+  --color-obsidian: #04100d;
   --color-emerald-deep: #04211a;
   --color-emerald: #0a3a2c;
   --color-gold: #c79a4e;
@@ -19,13 +19,18 @@
 }
 
 html {
-  background: #030504;
+  background: #04100d;
   color-scheme: dark;
+  scrollbar-color: #7d5a1e #04100d;
   scroll-padding-top: 4rem;
 }
 
+html[data-motion="full"] {
+  scroll-behavior: smooth;
+}
+
 body {
-  background: #030504;
+  background: #04100d;
   color: var(--color-ivory);
   font-family: var(--font-naskh), serif;
   font-size: 1.0625rem;
@@ -133,23 +138,15 @@ body {
 }
 html[data-motion="full"] .intro {
   display: grid;
-  animation: intro-out 0.9s 2.7s ease-in-out forwards;
+  animation: intro-out 0.5s 1.3s ease-in-out forwards;
 }
+/* Opacity only: it keeps moving even while the browser is busy loading. */
 .intro p {
-  -webkit-mask-image: linear-gradient(to left, #000 45%, transparent 55%);
-  mask-image: linear-gradient(to left, #000 45%, transparent 55%);
-  -webkit-mask-size: 250% 100%;
-  mask-size: 250% 100%;
-  animation: write 2.1s 0.25s cubic-bezier(0.45, 0, 0.3, 1) both;
+  animation: intro-in 0.7s ease-out both;
 }
-@keyframes write {
+@keyframes intro-in {
   from {
-    -webkit-mask-position: 0% 0;
-    mask-position: 0% 0;
-  }
-  to {
-    -webkit-mask-position: 100% 0;
-    mask-position: 100% 0;
+    opacity: 0;
   }
 }
 @keyframes intro-out {
@@ -179,6 +176,51 @@ html[data-motion="full"] .intro {
 }
 .ayah[data-now="true"] {
   background: rgb(199 154 78 / 0.36);
+}
+
+/* ---- the illuminated border of the Mushaf, reused between sections ---- */
+.band,
+.lattice {
+  --khatam: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' fill='none' stroke='%23c79a4e' stroke-width='1.4'%3E%3Cpath d='M40 20l-5.9 5.9v8.2h-8.2L20 40l-5.9-5.9H5.9v-8.2L0 20l5.9-5.9V5.9h8.2L20 0l5.9 5.9h8.2v8.2z'/%3E%3C/svg%3E");
+  --khatam-faint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' fill='none' stroke='%23c79a4e' stroke-opacity='.1' stroke-width='1.4'%3E%3Cpath d='M40 20l-5.9 5.9v8.2h-8.2L20 40l-5.9-5.9H5.9v-8.2L0 20l5.9-5.9V5.9h8.2L20 0l5.9 5.9h8.2v8.2z'/%3E%3C/svg%3E");
+  position: relative;
+}
+.band::before,
+.band::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 1.75rem;
+  background: var(--khatam) center / 1.75rem var(--color-emerald);
+  border-block: 2px solid var(--color-gold);
+}
+.band::before {
+  top: 0;
+}
+.band::after {
+  bottom: 0;
+}
+.lattice::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--khatam-faint) center / 5rem;
+}
+.lawha {
+  background: radial-gradient(closest-side, #0c4433, #083024);
+  border: 1px solid var(--color-gold);
+  outline: 1px solid rgb(199 154 78 / 0.45);
+  outline-offset: 6px;
+  box-shadow: 0 30px 40px -30px #000;
+}
+
+/* ---- the scene fades at its edges, like a lens ---- */
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(farthest-corner, transparent 45%, rgb(2 8 6 / 0.7));
 }
 
 /* ---- tasbeeh ---- */

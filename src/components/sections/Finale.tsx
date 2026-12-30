@@ -40,9 +40,9 @@ export function Finale() {
       gsap
         .timeline({
           defaults: { ease: "power1.out" },
-          scrollTrigger: { trigger: root.current, start: "top 40%", end: "bottom bottom", scrub: 0.6 },
+          scrollTrigger: { trigger: root.current, start: "top 40%", end: "bottom bottom", scrub: 0.3 },
         })
-        .from(".prayer span", { opacity: 0, filter: "blur(12px)", stagger: 0.3, duration: 0.35 })
+        .from(".prayer span", { opacity: 0, y: 24, stagger: 0.3, duration: 0.35 })
         .from(".closing", { autoAlpha: 0, duration: 0.2 });
     },
     { scope: root, dependencies: [motion], revertOnUpdate: true },
@@ -61,9 +61,9 @@ export function Finale() {
   };
 
   return (
-    <section ref={root} id="prayer" className={motion === "calm" ? "relative h-svh" : "relative h-[260svh]"}>
+    <section ref={root} id="prayer" className={motion === "calm" ? "relative h-svh" : "relative h-[200svh]"}>
       <div className="sticky top-0 flex h-svh touch-pan-y flex-col justify-between overflow-hidden" {...drag}>
-        <h2 className="prayer px-5 pt-[13svh] text-center font-display text-[clamp(2.1rem,4.3vw,4.8rem)] leading-[1.7] [text-shadow:0_2px_30px_#030504] wide:mr-[5vw] wide:w-[48vw] wide:px-0 wide:pt-[27svh] wide:text-right">
+        <h2 className="prayer px-5 pt-[13svh] text-center font-display text-[clamp(2.1rem,4.3vw,4.8rem)] leading-[1.7] [text-shadow:0_2px_30px_#04100d] wide:mr-[5vw] wide:w-[48vw] wide:px-0 wide:pt-[27svh] wide:text-right">
           {memorial.finale.map((l) => (
             <span key={l} className="block">
               {l}

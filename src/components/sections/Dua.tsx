@@ -30,19 +30,19 @@ export function Dua({ items }: { items: (DuaText & { quran?: boolean })[] }) {
   };
 
   return (
-    <section id="dua" className="bg-obsidian py-24 lg:py-36">
-      <div className="wrap max-w-[62rem] text-center">
+    <section id="dua" className="lattice bg-emerald-deep py-24 lg:py-32">
+      <div className="wrap relative max-w-[62rem] text-center">
         <h2 className="text-[clamp(2.4rem,5vw,4rem)]">ادعُ لبلال</h2>
-        <div className="mt-8 grid min-h-[26rem] place-items-center sm:min-h-[24rem]">
+        <div className="lawha mt-10 grid min-h-[31rem] place-items-center px-[clamp(1.4rem,6vw,5rem)] py-12 sm:min-h-[30rem]">
           <AnimatePresence mode="wait" initial={false}>
             <motion.figure
               key={i}
-              initial={{ opacity: 0, filter: "blur(6px)" }}
-              animate={{ opacity: 1, filter: "blur(0px)" }}
-              exit={{ opacity: 0, filter: "blur(6px)" }}
-              transition={{ duration: 0.45 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.22 }}
             >
-              <blockquote className={`${dua.quran ? "font-quran" : "font-amiri"} text-[clamp(1.5rem,3.1vw,2.5rem)] leading-[2.1] text-balance text-gold-light`}>
+              <blockquote className={`${dua.quran ? "font-quran" : "font-amiri"} text-[clamp(1.4rem,2.7vw,2.2rem)] leading-[2.1] text-balance text-gold-light`}>
                 {dua.text}
               </blockquote>
               <figcaption className="mt-5 text-ivory/75">{dua.source}</figcaption>
@@ -75,7 +75,7 @@ export function Dua({ items }: { items: (DuaText & { quran?: boolean })[] }) {
           </button>
         </div>
         <p className="mt-6 min-h-8 text-ivory/80" aria-live="polite">
-          {done ? "تقبّل الله دعاءك، ولك بمثله." : `اضغط «آمين» لينتقل إلى الدعاء التالي. هنا ${arabicNumber(items.length)} دعاءً.`}
+          {done ? `تقبّل الله دعاءك، ولك بمثله. الدعاء ${arabicNumber(i + 1)} من ${arabicNumber(items.length)}.` : `الدعاء ${arabicNumber(i + 1)} من ${arabicNumber(items.length)}. اضغط «آمين» لينتقل إلى التالي.`}
         </p>
       </div>
     </section>
